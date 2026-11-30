@@ -83,6 +83,7 @@ public class OpenbankingConsentServiceImpl extends OpenbankingConsentService {
     private String CLIENT_ID;
     private String ACR_VALUE;
     private String CORELATION_ID;
+    private String CHANNEL;
     private String CONSENT_ENGINE_BASE_URL;
     private String RFAC_APP_URL;
     private HashMap<String, String> flowConfig;
@@ -116,6 +117,10 @@ public class OpenbankingConsentServiceImpl extends OpenbankingConsentService {
             LogUtils.log("OPEN_BANKING: Retrieve request object from session...");
             Map<String, String> sessionAttrs = getSessionId().getSessionAttributes();
             this.ACR_VALUE = sessionAttrs.get("acr");
+            this.CHANNEL = sessionAttrs.get("channel");
+            if (this.CHANNEL == null || this.CHANNEL.isEmpty()) {
+                this.CHANNEL = requireConfig("channel");
+            }            
             if (this.ACR_VALUE != null && this.ACR_VALUE.startsWith("agama_")) {
                 this.ACR_VALUE = this.ACR_VALUE.substring("agama_".length());
             }
@@ -532,7 +537,7 @@ public class OpenbankingConsentServiceImpl extends OpenbankingConsentService {
             payload.put("acr_values", ACR_VALUE);
             payload.put("callback", this.SERVER_BASE_URL + "/jans-auth/fl/callback");
             payload.put("aud", this.RFAC_APP_URL);
-            payload.put("channel", "web|app");
+            payload.put("channel", this.CHANNEL);
 
             // new version of code Outgoing JWT is signed with our configured private key.
             String signedJwt = signJwtWithConfiguredKeyId(payload);
