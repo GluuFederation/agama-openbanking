@@ -75,6 +75,7 @@ Example configuration:
     "consentBasePath": "/internal/api/",
     "rfacAppUrl": "<RFAC_APP_URL>",
     "consentApiBasicAuth": "<>",
+    "channel":"<WEB_OR_APP>",
     "OutJwTSignKeyId": "<PRIVATE_KEY_ID>",
     "InJwTSignJwks": "<PPUBLIC_JWKS_JSON_PATH>",
     "consentStatusForAuthorise": "AwaitingAuthorisation",
@@ -91,11 +92,14 @@ Example configuration:
 | `consentBasePath` | No | Optional base path used to construct the consent validation URL. If not configured or left blank, the default path `/internal-consent/consent/` is used. |
 | `rfacAppUrl` | Yes | URL of the RFAC application used during the Open Banking authorization flow. |
 | `consentApiBasicAuth` | Yes | Basic authentication credential used when communicating with the Consent Engine API, if required by the environment. |
+| `channel` | No | Defines the channel type, either WEB or APP.|
 | `OutJwTSignKeyId` | Yes | Private key ID to sign outgoing JWTs. |
 | `InJwTSignJwks` | Yes | Public JWKS JSON Path used to verify incoming JWT signatures. ie. `/opt/jans/jetty/jans-auth/custom/test_jwks.json` |
 | `consentStatusForAuthorise` | Yes | Consent status indicating that the consent is awaiting authorization. Defaults to `AwaitingAuthorisation` in the example configuration. |
 | `consentStatusForApproved` | Yes | Consent status indicating that the consent has been authorized. Defaults to `Authorised` in the example configuration. |
 | `consentStatusFailures` | Yes | Comma-separated list of consent statuses considered failures, such as `Rejected` and `Revoked`. |
+
+[**N.B.:**] The `channel` parameter can be passed as a request parameter using `channel=`. If it is not provided, the default value configured in the configuration parameter will be used.
 
 ## Certificate Configuration
 
@@ -156,7 +160,8 @@ Consent Status
 
 The next stage of the project associates the Open Banking intent/consent with the OAuth 2.0 / OpenID Connect authorization request.
 
-The authorization request needs to provide the Agama flow with the Open Banking intent identifier so that the flow can validate the correct consent.
+The authorization request needs to provide request object in `request` param the Agama flow with the Open Banking intent identifier so that the flow can validate the correct consent.
+Also send channel type `web` or `app` as a param named `channel`.
 
 
 
@@ -284,10 +289,78 @@ The flow is responsible for:
 
 # Test The Flow
 
-Use an OpenID Connect relying party, such as `jans-tarp`, or another OIDC client to invoke the authorization endpoint.
+Use an OpenID Connect relying party, to invoke the authorization endpoint.
 
 The Jans Auth Server uses the `acr_values` parameter to identify the authentication method / Agama flow.
 
+Sample Request Object JWT
+
+```
+{
+  "aud": "https://mock-identity-provider.example.com",
+  "iss": "https://mock-identity-provider.example.com",
+  "response_type": "code id_token",
+  "client_id": "mock-client-id-123456",
+  "redirect_uri": "https://mock-client.example.com/callback",
+  "scope": "openid accounts",
+  "state": "mock-state-123456",
+  "nonce": "mock-nonce-789012",
+  "max_age": 86400,
+  "claims": {
+    "userinfo": {
+      "openbanking_intent_id": {
+        "value": "mock-consent-id-123456",
+        "essential": "true"
+      }
+    },
+    "id_token": {
+      "openbanking_intent_id": {
+        "value": "mock-consent-id-123456",
+        "essential": "true"
+      },
+      "acr": {
+        "essential": "true",
+        "value": "mock_openbanking_sca"
+      }
+    }
+  },
+  "iat": 1796069410,
+  "exp": 1796069710,
+  "jti": "mock-jwt-id-123456"
+}
+```
+
+Sample: Sending a JWT from Agama to the App
+```
+{
+  "iss": "https://mock-identity-provider.example.com",
+  "iat": 1796069410,
+  "exp": 1796069710,
+  "openbanking_intent_id": "mock-consent-id-123456",
+  "correlation_id": "mock-correlation-id-789012",
+  "clientId": "mock-client-id-123456",
+  "acr_values": "mock_openbanking_sca",
+  "callback": "https://mock-identity-provider.example.com/jans-auth/fl/callback",
+  "aud": "https://mock-rfac-app.example.com",
+  "channel": "WEB"
+}
+```
+Sample: Receiving a JWT from the App in Agama
+
+```
+{
+  "openbanking_intent_id": "mock-consent-id-123456",
+  "correlation_id": "mock-correlation-id-789012",
+  "clientId": "mock-client-id-123456",
+  "aud": "https://mock-gluuflex.example.com",
+  "channel": "WEB",
+  "acr_values": "mock_openbanking_sca",
+  "iss": "https://mock-channel.example.com",
+  "exp": 1790953064,
+  "iat": 1790952764,
+  "sca": "mfa"
+}
+```
 
 # Troubleshooting
 
@@ -320,15 +393,16 @@ When invoking the Agama flow, the JWT must be passed through the `request` query
 ```text
 request=<JWT>
 ```
+Also pass channel type `web` or `app` through the `channel` query parameter.
 
 ### 2. RFAC Callback to Agama
 
-When RFAC redirects or calls back to the Agama flow, the JWT must be passed through the `jws` query parameter.
+* When RFAC redirects or calls back to the Agama flow, the JWT must be passed through the `jws` query parameter.
 
 ```text
 jws=<JWT>
 ```
-
+* The correlation ID should be included in the JWT.
 
 **Note:** The parameter names are important and must be used as specified to ensure the Agama flow correctly handles the JWT at each stage.
 
