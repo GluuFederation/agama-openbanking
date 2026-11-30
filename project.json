@@ -20,6 +20,7 @@
             "consentBasePath": "</internal/api/>",
             "rfacAppUrl": "<RFAC_APP_URL>",
             "consentApiBasicAuth": "<>",
+            "channel": "WEB_OR_APP",
             "algtype": "RS256",
             "OutJwTSignKeyId": "<KEY_ID>",
             "InJwTSignJwks": "<PUBLIC_JWKS_JSON_PATH>",
