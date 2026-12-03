@@ -353,6 +353,7 @@ Sample: Receiving a JWT from the App in Agama
   "correlation_id": "mock-correlation-id-789012",
   "clientId": "mock-client-id-123456",
   "aud": "https://mock-gluuflex.example.com",
+  "sub":"admin",
   "channel": "WEB",
   "acr_values": "mock_openbanking_sca",
   "iss": "https://mock-channel.example.com",
