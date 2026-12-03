@@ -8,11 +8,14 @@ public class JwtSigningOptions {
 
     private final String keyId;
     private final SignatureAlgorithm signatureAlgorithm;
+    private final SigningKeyResolutionMethod signingKeyResolutionMethod;
 
-    private JwtSigningOptions(String keyId, SignatureAlgorithm signatureAlgorithm) {
+    private JwtSigningOptions(String keyId, SignatureAlgorithm signatureAlgorithm,
+            SigningKeyResolutionMethod signingKeyResolutionMethod) {
 
         this.keyId = keyId;
         this.signatureAlgorithm = signatureAlgorithm;
+        this.signingKeyResolutionMethod = signingKeyResolutionMethod;
     }
 
     public String getKeyId() {
@@ -25,25 +28,23 @@ public class JwtSigningOptions {
         return signatureAlgorithm;
     }
 
-    public JSONObject asJwtHeader() {
+    public SigningKeyResolutionMethod getSigningKeyResolutionMethod() {
 
-        JSONObject header = new JSONObject();
-        header.put("alg",signatureAlgorithm.getName());
-        header.put("typ","JWT");
-        header.put("kid",keyId);
-        return header;
+        return signingKeyResolutionMethod;
     }
 
-    public static JwtSigningOptions of(String keyId, SignatureAlgorithm signatureAlgorithm) {
+    public static JwtSigningOptions of(String keyId, SignatureAlgorithm signatureAlgorithm,
+        SigningKeyResolutionMethod signingKeyResolutionMethod ) {
 
-        if (keyId == null) 
-            throw new IllegalArgumentException("KeyId is required");
 
         if (signatureAlgorithm == null) 
             throw new IllegalArgumentException("Signature algorithm is required");
-
         
-        return new JwtSigningOptions(keyId, signatureAlgorithm);
+        if (signingKeyResolutionMethod == null)
+            throw new IllegalArgumentException("Signing key resolution method is required");
+
+
+        return new JwtSigningOptions(keyId, signatureAlgorithm,signingKeyResolutionMethod);
     }
 
 

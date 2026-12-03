@@ -24,8 +24,8 @@
 						"consentBasePath": "</internal/api/>",
 						"rfacAppUrl": "<RFAC_APP_URL>",
 						"consentApiBasicAuth": "<>",
-						"algtype": "RSA",
-						"OutJwTSignKeyId": "<KEY_ID>",
+						"channel": "WEB_OR_APP",
+						"algType": "RS256",
 						"InJwTSignJwks": "<PUBLIC_JWKS_JSON_PATH>",
 						"consentStatusForAuthorise": "AwaitingAuthorisation",
 						"consentStatusForApproved": "Authorised",
@@ -312,8 +312,8 @@
 			"id": "logNode-7fc8137e-f61f-4ecd-bad3-fd1f2d98f72d",
 			"type": "logNode",
 			"position": {
-				"x": 1530,
-				"y": 88
+				"x": 1649,
+				"y": 0
 			},
 			"data": {
 				"id": "logNode-7fc8137e-f61f-4ecd-bad3-fd1f2d98f72d",
@@ -340,14 +340,15 @@
 				"width": 170,
 				"height": 124
 			},
-			"selected": false
+			"selected": false,
+			"dragging": false
 		},
 		{
 			"id": "assignmentNode-81f6a9de-f2e0-4470-b373-28bedb88037b",
 			"type": "assignmentNode",
 			"position": {
-				"x": 1780,
-				"y": 88
+				"x": 1918,
+				"y": 2
 			},
 			"data": {
 				"id": "assignmentNode-81f6a9de-f2e0-4470-b373-28bedb88037b",
@@ -423,8 +424,8 @@
 			"id": "logNode-20c72d55-455f-4963-adb9-bf86306d773d",
 			"type": "logNode",
 			"position": {
-				"x": 2285,
-				"y": 337.75
+				"x": 2157,
+				"y": 276.75
 			},
 			"data": {
 				"id": "logNode-20c72d55-455f-4963-adb9-bf86306d773d",
@@ -675,8 +676,8 @@
 			"id": "callNode-e167cbb1-174f-4686-bf39-aa3cd1067d7c",
 			"type": "callNode",
 			"position": {
-				"x": 1953,
-				"y": 294
+				"x": 1944,
+				"y": 275
 			},
 			"data": {
 				"id": "callNode-e167cbb1-174f-4686-bf39-aa3cd1067d7c",
@@ -735,7 +736,7 @@
 					"hasComment": true,
 					"comment": "Return ConsentId, AuthType, Success",
 					"flowfilename": "",
-					"returnVariable": "{userId: userId, openbanking_intent_id: consentId, status: status, acr: acr}",
+					"returnVariable": "{userId: userId, openbanking_intent_id: consentId, status: status, acr: acr, correlation_id: correlation_id}",
 					"finishMode": "withSuccess",
 					"nodeIcon": "material-symbols:line-end-square-rounded"
 				}
@@ -744,7 +745,8 @@
 				"width": 170,
 				"height": 124
 			},
-			"selected": false
+			"selected": false,
+			"dragging": false
 		},
 		{
 			"id": "assignmentNode-05d2cf7a-974e-4639-8c08-6f462f8f4c9c",
@@ -782,6 +784,11 @@
 							"variableTypeCheck": true,
 							"assignmentExpression": "verifyFinalStatus.userId",
 							"assignedVariableName": "userId"
+						},
+						{
+							"variableTypeCheck": true,
+							"assignmentExpression": "verifyFinalStatus.correlation_id",
+							"assignedVariableName": "correlation_id"
 						}
 					],
 					"nodeIcon": "material-symbols:equal",
@@ -803,8 +810,8 @@
 			"id": "rfacNode-cbdd51b0-f2db-4e2a-bad8-819173af021b",
 			"type": "rfacNode",
 			"position": {
-				"x": 2485,
-				"y": 322.75
+				"x": 2399,
+				"y": 274.75
 			},
 			"data": {
 				"id": "rfacNode-cbdd51b0-f2db-4e2a-bad8-819173af021b",
@@ -832,6 +839,114 @@
 			},
 			"selected": false,
 			"dragging": false
+		},
+		{
+			"id": "rrfNode-2fd0cf3c-ddb7-4c4b-9489-8480fd43e940",
+			"type": "rrfNode",
+			"position": {
+				"x": 2168,
+				"y": 2
+			},
+			"data": {
+				"id": "rrfNode-2fd0cf3c-ddb7-4c4b-9489-8480fd43e940",
+				"type": "rrfNode",
+				"position": {
+					"x": 2168,
+					"y": 2
+				},
+				"previousNodeId": "assignmentNode-81f6a9de-f2e0-4470-b373-28bedb88037b",
+				"agamaData": {
+					"assignments": [],
+					"nodeIcon": "ph:globe-simple",
+					"templatePath": "error.ftlh",
+					"asssignedVariableName": "",
+					"nodeColor": "",
+					"titleColor": "",
+					"descColor": "",
+					"displayName": "show error message",
+					"hasComment": true,
+					"comment": "",
+					"arguments": "feedback"
+				}
+			},
+			"measured": {
+				"width": 170,
+				"height": 124
+			},
+			"selected": false
+		},
+		{
+			"id": "assignmentNode-55c8c771-b986-4dd6-b676-5d74d5f3fec6",
+			"type": "assignmentNode",
+			"position": {
+				"x": 3030,
+				"y": 346
+			},
+			"data": {
+				"id": "assignmentNode-55c8c771-b986-4dd6-b676-5d74d5f3fec6",
+				"type": "assignmentNode",
+				"position": {
+					"x": 3030,
+					"y": 346
+				},
+				"previousNodeId": "logNode-f5593202-9ed0-4b43-8b23-99c16eab8a1a",
+				"agamaData": {
+					"assignments": [
+						{
+							"variableTypeCheck": true,
+							"assignmentExpression": "verifyFinalStatus.message",
+							"assignedVariableName": "feedback.errorMessage"
+						}
+					],
+					"nodeIcon": "material-symbols:equal",
+					"nodeColor": "",
+					"titleColor": "",
+					"descColor": "",
+					"displayName": "Error message",
+					"hasComment": true,
+					"comment": ""
+				}
+			},
+			"measured": {
+				"width": 170,
+				"height": 124
+			},
+			"selected": false
+		},
+		{
+			"id": "rrfNode-4face5ba-a2d7-41cd-9e8e-9ed31184b3a4",
+			"type": "rrfNode",
+			"position": {
+				"x": 3280,
+				"y": 346
+			},
+			"data": {
+				"id": "rrfNode-4face5ba-a2d7-41cd-9e8e-9ed31184b3a4",
+				"type": "rrfNode",
+				"position": {
+					"x": 3280,
+					"y": 346
+				},
+				"previousNodeId": "assignmentNode-55c8c771-b986-4dd6-b676-5d74d5f3fec6",
+				"agamaData": {
+					"assignments": [],
+					"nodeIcon": "ph:globe-simple",
+					"templatePath": "error.ftlh",
+					"asssignedVariableName": "",
+					"nodeColor": "",
+					"titleColor": "",
+					"descColor": "",
+					"displayName": "Showing error message",
+					"hasComment": true,
+					"comment": "",
+					"arguments": "feedback"
+				}
+			},
+			"measured": {
+				"width": 170,
+				"height": 124
+			},
+			"selected": false
 		}
 	],
 	"edges": [
@@ -1250,6 +1365,63 @@
 			},
 			"sourceHandle": "source_assignmentNode-05d2cf7a-974e-4639-8c08-6f462f8f4c9c",
 			"targetHandle": "target_finishNode-3006eb1d-30f0-4948-865a-3360fbde4e5e"
+		},
+		{
+			"id": "assignmentNode-81f6a9de-f2e0-4470-b373-28bedb88037b-rrfNode-2fd0cf3c-ddb7-4c4b-9489-8480fd43e940",
+			"type": "default",
+			"source": "assignmentNode-81f6a9de-f2e0-4470-b373-28bedb88037b",
+			"target": "rrfNode-2fd0cf3c-ddb7-4c4b-9489-8480fd43e940",
+			"labelBgPadding": [
+				8,
+				4
+			],
+			"labelBgBorderRadius": 4,
+			"label": "",
+			"labelBgStyle": {
+				"fill": "#009688",
+				"color": "#ffffff",
+				"fillOpacity": 0.7
+			},
+			"labelShowBg": true,
+			"sourceHandle": "source_assignmentNode-81f6a9de-f2e0-4470-b373-28bedb88037b"
+		},
+		{
+			"id": "logNode-f5593202-9ed0-4b43-8b23-99c16eab8a1a-assignmentNode-55c8c771-b986-4dd6-b676-5d74d5f3fec6",
+			"type": "default",
+			"source": "logNode-f5593202-9ed0-4b43-8b23-99c16eab8a1a",
+			"target": "assignmentNode-55c8c771-b986-4dd6-b676-5d74d5f3fec6",
+			"labelBgPadding": [
+				8,
+				4
+			],
+			"labelBgBorderRadius": 4,
+			"label": "",
+			"labelBgStyle": {
+				"fill": "#009688",
+				"color": "#ffffff",
+				"fillOpacity": 0.7
+			},
+			"labelShowBg": true,
+			"sourceHandle": "source_logNode-f5593202-9ed0-4b43-8b23-99c16eab8a1a"
+		},
+		{
+			"id": "assignmentNode-55c8c771-b986-4dd6-b676-5d74d5f3fec6-rrfNode-4face5ba-a2d7-41cd-9e8e-9ed31184b3a4",
+			"type": "default",
+			"source": "assignmentNode-55c8c771-b986-4dd6-b676-5d74d5f3fec6",
+			"target": "rrfNode-4face5ba-a2d7-41cd-9e8e-9ed31184b3a4",
+			"labelBgPadding": [
+				8,
+				4
+			],
+			"labelBgBorderRadius": 4,
+			"label": "",
+			"labelBgStyle": {
+				"fill": "#009688",
+				"color": "#ffffff",
+				"fillOpacity": 0.7
+			},
+			"labelShowBg": true,
+			"sourceHandle": "source_assignmentNode-55c8c771-b986-4dd6-b676-5d74d5f3fec6"
 		}
 	],
 	"viewport": {
