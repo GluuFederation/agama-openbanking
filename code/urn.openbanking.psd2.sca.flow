@@ -38,14 +38,18 @@ Repeat 1 times max
                acr = verifyFinalStatus.acr_values
                status = verifyFinalStatus.status
                userId = verifyFinalStatus.userId
+               correlation_id = verifyFinalStatus.correlation_id
                // Return ConsentId, AuthType, Success
-               it_kmskm = {success:true, data: {userId: userId, openbanking_intent_id: consentId, status: status, acr: acr}}
-               Finish it_kmskm
+               it_kkbkk = {success:true, data: {userId: userId, openbanking_intent_id: consentId, status: status, acr: acr, correlation_id: correlation_id}}
+               Finish it_kkbkk
           Otherwise
                // Verification failed
                Log "@info Varification faild reason: %" verifyFinalStatus.message
+               feedback.errorMessage = verifyFinalStatus.message
+               RRF "error.ftlh" feedback
      Otherwise
           // Not valid message
           Log "@info Validation failed due to %"  validationResult.message
           // Error message
           feedback.errorMessage = validationResult.message
+          RRF "error.ftlh" feedback

@@ -82,7 +82,8 @@ public class OpenbankingConsentServiceImpl extends OpenbankingConsentService {
     private String OPENBANKING_CONSENT_ID;
     private String CLIENT_ID;
     private String ACR_VALUE;
-
+    private String CORELATION_ID;
+    private String CHANNEL;
     private String CONSENT_ENGINE_BASE_URL;
     private String RFAC_APP_URL;
     private HashMap<String, String> flowConfig;
@@ -116,6 +117,10 @@ public class OpenbankingConsentServiceImpl extends OpenbankingConsentService {
             LogUtils.log("OPEN_BANKING: Retrieve request object from session...");
             Map<String, String> sessionAttrs = getSessionId().getSessionAttributes();
             this.ACR_VALUE = sessionAttrs.get("acr");
+            this.CHANNEL = sessionAttrs.get("channel");
+            if (this.CHANNEL == null || this.CHANNEL.isEmpty()) {
+                this.CHANNEL = requireConfig("channel");
+            }            
             if (this.ACR_VALUE != null && this.ACR_VALUE.startsWith("agama_")) {
                 this.ACR_VALUE = this.ACR_VALUE.substring("agama_".length());
             }
@@ -143,6 +148,7 @@ public class OpenbankingConsentServiceImpl extends OpenbankingConsentService {
 
             this.OPENBANKING_CONSENT_ID = consentId;
             LogUtils.log("Extracted openbanking_consent_id: %", consentId);
+            this.CORELATION_ID = extractParamFromSession(rawjwt, "state"); // State use as a co-relation id
 
             boolean isValid = isAwaitingAuthorisation(consentId);
             if (isValid) {
@@ -328,6 +334,21 @@ public class OpenbankingConsentServiceImpl extends OpenbankingConsentService {
         }
     }
 
+
+    private String extractParamFromSession(String rawjwt, String paramName) {
+        try {
+            Jwt jwt = Jwt.parse(rawjwt);
+            // Navigate through nested claims structure
+            JSONObject claims = jwt.getClaims().toJsonObject();
+            String value = claims.getString(paramName);
+            return value;
+
+        } catch (Exception e) {
+            LogUtils.log("Error extracting param: %", e);
+            return null;
+        }
+    }
+
     private boolean verifyJwt(String rawjwt) {
         try {
             AbstractCryptoProvider cryptoprovider = CdiUtil.bean(AbstractCryptoProvider.class);
@@ -393,6 +414,7 @@ public class OpenbankingConsentServiceImpl extends OpenbankingConsentService {
      */
     private boolean verifyJwtForExternalApp(String rawjwt) {
         try {
+             // new version of code
             if (rawjwt == null || rawjwt.isBlank()) {
                 LogUtils.log("Callback JWT is missing");
                 return false;
@@ -405,9 +427,13 @@ public class OpenbankingConsentServiceImpl extends OpenbankingConsentService {
             }
             token = token.replaceAll("[\\s\\uFEFF\\u200B]", "");
 
+            String algType = requireConfig("algType");
+            SignatureAlgorithm algorithm = SignatureAlgorithm.valueOf(algType);
+
             Jwt parsedJwt = Jwt.parse(token);
-            if (parsedJwt.getHeader().getSignatureAlgorithm() != SignatureAlgorithm.RS256) {
-                LogUtils.log("Callback JWT rejected: only RS256 is allowed");
+
+            if (parsedJwt.getHeader().getSignatureAlgorithm() != algorithm) {
+                LogUtils.log("Callback JWT rejected: only " + algType + " is allowed");
                 return false;
             }
 
@@ -435,7 +461,8 @@ public class OpenbankingConsentServiceImpl extends OpenbankingConsentService {
             }
 
             LogUtils.log("Callback JWT signature and expiry validated successfully");
-            return true;
+            return true; // new version end
+
         } catch (Exception e) {
             LogUtils.log("Exception during external App JWT verification: %", e.getMessage());
             return false;
@@ -452,16 +479,20 @@ public class OpenbankingConsentServiceImpl extends OpenbankingConsentService {
             payload.put("iat", now);
             payload.put("exp", now + 300); // 5 minutes
             payload.put("openbanking_intent_id", OPENBANKING_CONSENT_ID);
+            payload.put("correlation_id", CORELATION_ID);
             payload.put("clientId", CLIENT_ID);
             payload.put("acr_values", ACR_VALUE);
             payload.put("callback", this.SERVER_BASE_URL + "/jans-auth/fl/callback");
             payload.put("aud", this.RFAC_APP_URL);
-            payload.put("channel", "web|app");
+            payload.put("channel", this.CHANNEL);
 
-            // Outgoing JWT is signed with our configured private key.
-            String signedJwt = signJwtWithConfiguredKeyId(payload);
-            LogUtils.log("RFAC request JWT signed with Jans key ID from OutJwTSignKeyId");
+            // new version of code Outgoing JWT is signed with our configured private key.
+            // String algType = requireConfig("algtype");
+            String signedJwt = signJwtWithConfiguredAlgType(payload);
+            // LogUtils.log("RFAC request JWT signed with Jans key ID from OutJwTSignKeyId");
+            LogUtils.log("RFAC request JWT signed with Jans AlgTyp from algType");
             return signedJwt;
+
         } catch (Exception e) {
             LogUtils.log("Error while preparing/signing RFAC payload: %", e);
             return null;
@@ -473,25 +504,103 @@ public class OpenbankingConsentServiceImpl extends OpenbankingConsentService {
      * OutJwTSignKeyId. The key itself must already be available to the Jans
      * AbstractCryptoProvider; this configuration value is a key ID (kid), not PEM.
      */
-    private String signJwtWithConfiguredKeyId(JSONObject claims) throws Exception {
-        String keyId = requireConfig("OutJwTSignKeyId");
-        JwtSigningOptions options = JwtSigningOptions.of(keyId, SignatureAlgorithm.RS256);
+
+    private String signJwtWithConfiguredAlgType(JSONObject claims) throws Exception {
+
+        // Get configured signing algorithm
+        String algType = requireConfig("algType");
+        SignatureAlgorithm algorithm;
+
+        try {
+            algorithm = SignatureAlgorithm.valueOf(algType.trim());
+        } catch (IllegalArgumentException | NullPointerException e) {
+            throw new IllegalArgumentException("Unsupported signing algorithm: " + algType, e);
+        }
+
+        // Get internal JWKS configuration
+        WebKeysConfiguration webKeysConfig = CdiUtil.bean(WebKeysConfiguration.class);
+
+        // Pick a suitable signing key based on the configured algorithm
+        String keyId = null;
+        String use = Use.SIGNATURE;
+        String family = algorithm.getFamily().getValue();
+
+        for (JSONWebKey key : webKeysConfig.getKeys()) {
+            String keyUse = key.getUse();
+            String keyType = key.getKty();
+
+            if (use.equals(keyUse) && family.equals(keyType)) {
+                LogUtils.log("Signing Key Id is: %", key.getKid());
+                keyId = key.getKid();
+                break;
+            }
+        }
+
+        if (keyId == null) {
+            throw new RuntimeException(
+                "No suitable signing key found for algorithm: " + algType
+            );
+        }
+
+        // Sign JWT using configured algorithm
+        JwtSigningOptions options = JwtSigningOptions.of(keyId, algorithm);
+
         return CryptoHelper.signJwt(claims, options);
     }
+
+
+    // private String signJwtWithConfiguredAlgType(JSONObject claims) throws Exception {
+
+    //     // String algType = requireConfig("algtype");
+    //     // Get internal JWKS configuration
+    //     WebKeysConfiguration webKeysConfig = CdiUtil.bean(WebKeysConfiguration.class);
+    //     AbstractCryptoProvider cryptoProvider = CdiUtil.bean(AbstractCryptoProvider.class);
+
+    //     // Pick a valid signing key
+    //     SignatureAlgorithm algorithm = SignatureAlgorithm.RS256;
+    //     String keyId = null;
+    //     String use = Use.SIGNATURE;
+    //     String family = algorithm.getFamily().getValue();
+
+    //     for (JSONWebKey key : webKeysConfig.getKeys()) {
+    //         String keyUse = key.getUse();
+    //         String keyType = key.getKty();
+    //         if (use.equals(keyUse) && family.equals(keyType)) {
+    //             LogUtils.log("Signing Key Id is: %", key.getKid());
+    //             keyId = key.getKid();
+    //             break;
+    //         }
+    //     }
+
+    //     if (keyId == null) {
+    //         throw new RuntimeException("No suitable signing key found in internal JWKS");
+    //     }
+
+    //     String algType = requireConfig("algType");
+    //     SignatureAlgorithm algorithm;
+    //     try {
+    //         algorithm = SignatureAlgorithm.valueOf(algType);
+    //     } catch (IllegalArgumentException e) {
+    //         throw new IllegalArgumentException("Unsupported signing algorithm: " + algType);
+    //     }
+
+    //     JwtSigningOptions options = JwtSigningOptions.of(keyId, algorithm);
+    //     return CryptoHelper.signJwt(claims, options);
+    // }
 
     /**
      * Standalone sample for testing the configured outbound Jans signing key ID.
      * This is not a separate protocol endpoint; it returns a signed test JWT.
      */
-    public String sampleSignJwtWithConfiguredKeyId() throws Exception {
-        JSONObject sampleClaims = new JSONObject();
-        long now = Instant.now().getEpochSecond();
-        sampleClaims.put("iss", this.SERVER_BASE_URL);
-        sampleClaims.put("iat", now);
-        sampleClaims.put("exp", now + 300);
-        sampleClaims.put("sample", true);
-        return signJwtWithConfiguredKeyId(sampleClaims);
-    }
+    // public String sampleSignJwtWithConfiguredKeyId() throws Exception {
+    //     JSONObject sampleClaims = new JSONObject();
+    //     long now = Instant.now().getEpochSecond();
+    //     sampleClaims.put("iss", this.SERVER_BASE_URL);
+    //     sampleClaims.put("iat", now);
+    //     sampleClaims.put("exp", now + 300);
+    //     sampleClaims.put("sample", true);
+    //     return signJwtWithConfiguredKeyId(sampleClaims);
+    // }
 
     @Override
     public String buildRfacUrl(String signedJws) {
@@ -515,6 +624,7 @@ public class OpenbankingConsentServiceImpl extends OpenbankingConsentService {
             Map<String, String> extracted = extractAttributesFromAppJws(jws);
             String intentId = extracted.get("openbanking_intent_id");
             String userId = extracted.get("sub");
+            String correlationId = extracted.get("correlation_id");
 
             if (intentId == null) {
                 validationResult.put("valid", false);
@@ -537,6 +647,11 @@ public class OpenbankingConsentServiceImpl extends OpenbankingConsentService {
                 validationResult.put("message", "No verified user identity in callback");
                 return validationResult;
             }
+            if (correlationId == null || correlationId.isBlank() || !correlationId.equals(CORELATION_ID)) {
+                LogUtils.log("Callback JWT has missing or invalid correlation id claim");
+                validationResult.put("valid", false);
+                validationResult.put("message", "Missing or invalid correlation id in callback");
+            }
 
             // Final check is independent of the App's own self-reported
             // status claim — always re-check the Consent Engine directly.
@@ -547,6 +662,7 @@ public class OpenbankingConsentServiceImpl extends OpenbankingConsentService {
                 validationResult.put("acr_values", extracted.get("acr_values"));
                 validationResult.put("status", extracted.get("status"));
                 validationResult.put("userId", userId);
+                validationResult.put("correlation_id", correlationId);
                 validationResult.put("message", "External app result verify successful");
             } else {
                 validationResult.put("valid", false);
@@ -568,6 +684,7 @@ public class OpenbankingConsentServiceImpl extends OpenbankingConsentService {
         result.put("openbanking_intent_id", claims.optString("openbanking_intent_id", null));
         result.put("acr_values", claims.optString("acr_values", null));
         result.put("status", claims.optString("consent_status", null));
+        result.put("correlation_id", claims.optString("correlation_id", null));
         // Verified user identity, from the callback token's own subject
         // claim — never fall back to a fixed/default identity here.
         result.put("sub", claims.optString("sub", null));
