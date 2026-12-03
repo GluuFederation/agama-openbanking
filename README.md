@@ -76,7 +76,7 @@ Example configuration:
     "rfacAppUrl": "<RFAC_APP_URL>",
     "consentApiBasicAuth": "<>",
     "channel":"<WEB_OR_APP>",
-    "OutJwTSignKeyId": "<PRIVATE_KEY_ID>",
+    "algType": "<RS256>",
     "InJwTSignJwks": "<PPUBLIC_JWKS_JSON_PATH>",
     "consentStatusForAuthorise": "AwaitingAuthorisation",
     "consentStatusForApproved": "Authorised",
@@ -93,7 +93,7 @@ Example configuration:
 | `rfacAppUrl` | Yes | URL of the RFAC application used during the Open Banking authorization flow. |
 | `consentApiBasicAuth` | Yes | Basic authentication credential used when communicating with the Consent Engine API, if required by the environment. |
 | `channel` | No | Defines the channel type, either WEB or APP.|
-| `OutJwTSignKeyId` | Yes | Private key ID to sign outgoing JWTs. |
+| `algType` | Yes | algType ie. RS256 to sign outgoing JWTs. |
 | `InJwTSignJwks` | Yes | Public JWKS JSON Path used to verify incoming JWT signatures. ie. `/opt/jans/jetty/jans-auth/custom/test_jwks.json` |
 | `consentStatusForAuthorise` | Yes | Consent status indicating that the consent is awaiting authorization. Defaults to `AwaitingAuthorisation` in the example configuration. |
 | `consentStatusForApproved` | Yes | Consent status indicating that the consent has been authorized. Defaults to `Authorised` in the example configuration. |
