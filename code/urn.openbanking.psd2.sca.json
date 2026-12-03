@@ -26,7 +26,6 @@
 						"consentApiBasicAuth": "<>",
 						"channel": "WEB_OR_APP",
 						"algType": "RS256",
-						"OutJwTSignKeyId": "<KEY_ID>",
 						"InJwTSignJwks": "<PUBLIC_JWKS_JSON_PATH>",
 						"consentStatusForAuthorise": "AwaitingAuthorisation",
 						"consentStatusForApproved": "Authorised",
