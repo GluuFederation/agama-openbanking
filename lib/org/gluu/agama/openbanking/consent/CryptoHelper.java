@@ -34,6 +34,8 @@ import org.json.JSONTokener;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import org.gluu.agama.openbanking.consent.SigningKeyResolutionMethod.*;
+
 public class CryptoHelper {
     
     public enum JwtVerificationResult {
