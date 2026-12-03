@@ -34,7 +34,7 @@ import org.json.JSONTokener;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import org.gluu.agama.openbanking.consent.SigningKeyResolutionMethod.*;
+// import static org.gluu.agama.openbanking.consent.SigningKeyResolutionMethod.*;
 
 public class CryptoHelper {
     
@@ -237,6 +237,7 @@ public class CryptoHelper {
         return jwt; 
     }
 
+    /* 
     private static String resolveJwtSigningKey(JwtSigningOptions signingOpts) {
 
         switch(signingOpts.getSigningKeyResolutionMethod()) {
@@ -247,7 +248,27 @@ public class CryptoHelper {
         }
 
         return null;
-    }
+    }*/
+
+    private static String resolveJwtSigningKey(JwtSigningOptions signingOpts) {
+
+        switch(signingOpts.getSigningKeyResolutionMethod()) {
+
+            case SigningKeyResolutionMethod.RESOLVE_BY_KEY_ID:
+                return resolveJwtSigningKeyByKeyId(signingOpts.getKeyId());
+
+            case SigningKeyResolutionMethod.RESOLVE_BY_SIGNATURE_ALGORITHM:
+                return resolveJwtSigningKeyBySignatureAlgorithm(
+                    signingOpts.getSignatureAlgorithm()
+                );
+        }
+
+        throw new RuntimeException(
+            "Unsupported JWT signing key resolution method: "
+            + signingOpts.getSigningKeyResolutionMethod()
+        );
+    }    
+
 
     private static String resolveJwtSigningKeyByKeyId(String keyId) {
 
