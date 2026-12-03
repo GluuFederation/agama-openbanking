@@ -427,9 +427,13 @@ public class OpenbankingConsentServiceImpl extends OpenbankingConsentService {
             }
             token = token.replaceAll("[\\s\\uFEFF\\u200B]", "");
 
+            String algType = requireConfig("algType");
+            SignatureAlgorithm algorithm = SignatureAlgorithm.valueOf(algType);
+
             Jwt parsedJwt = Jwt.parse(token);
-            if (parsedJwt.getHeader().getSignatureAlgorithm() != SignatureAlgorithm.RS256) {
-                LogUtils.log("Callback JWT rejected: only RS256 is allowed");
+
+            if (parsedJwt.getHeader().getSignatureAlgorithm() != algorithm) {
+                LogUtils.log("Callback JWT rejected: only " + algType + " is allowed");
                 return false;
             }
 
@@ -459,63 +463,6 @@ public class OpenbankingConsentServiceImpl extends OpenbankingConsentService {
             LogUtils.log("Callback JWT signature and expiry validated successfully");
             return true; // new version end
 
-            /* //Old version Start 
-            if (rawjwt == null) return false;
-            rawjwt = rawjwt.trim();
-            rawjwt = java.net.URLDecoder.decode(rawjwt, StandardCharsets.UTF_8).trim();
-            rawjwt = rawjwt.replaceAll("[\\s\\uFEFF\\u200B]", "");
-            AbstractCryptoProvider cryptoprovider = CdiUtil.bean(AbstractCryptoProvider.class);
-            Jwt jwt = Jwt.parse(rawjwt);
-
-            String client_id = jwt.getClaims().getClaimAsString(CLIENT_ID_CLAIM);
-
-            ClientService clientservice = CdiUtil.bean(ClientService.class);
-            Client client = clientservice.getClient(client_id);
-            if (client == null) {
-                LogUtils.log("Jwt verification failed. Client with client_id : % not found", client_id);
-                return false;
-            }
-
-            if (!isTrustedCallbackClient(client_id)) {
-                LogUtils.log("Jwt verification failed. client_id : % is not the trusted signer for this flow execution", client_id);
-                return false;
-            }
-
-            JSONObject jwks = CommonUtils.getJwks(client);
-            if (jwks == null) {
-                LogUtils.log("Jwt verification failed. Client : % has no jwks", client_id);
-                return false;
-            }
-
-            final JwtHeader jwtheader = jwt.getHeader();
-            final String keyId = jwtheader.getKeyId();
-            final SignatureAlgorithm signatureAlg = jwtheader.getSignatureAlgorithm();
-
-            final String[] jwtParts = rawjwt.split("\\.");
-            if (jwtParts.length != 3) {
-                LogUtils.log("Invalid JWT format. Parts length: %", jwtParts.length);
-                return false;
-            }
-
-            final String signingInput = jwtParts[0].trim() + "." + jwtParts[1].trim();
-            final String encodedSignature = jwtParts[2].trim();
-
-            boolean signatureValid = cryptoprovider.verifySignature(signingInput, encodedSignature, keyId, jwks, null, signatureAlg);
-            if (!signatureValid) {
-                LogUtils.log("Jwt verification failed. Cryptographic provider failed to validate the jwt");
-                return false;
-            }
-
-            long exp = jwt.getClaims().toJsonObject().optLong("exp", -1L);
-            if (exp <= 0 || Instant.now().getEpochSecond() >= exp) {
-                LogUtils.log("Jwt verification failed. Callback token is missing exp or has expired");
-                return false;
-            }
-
-            LogUtils.log("Jwt verification successful");
-            return true; // old version end */            
-
-
         } catch (Exception e) {
             LogUtils.log("Exception during external App JWT verification: %", e.getMessage());
             return false;
@@ -540,57 +487,11 @@ public class OpenbankingConsentServiceImpl extends OpenbankingConsentService {
             payload.put("channel", this.CHANNEL);
 
             // new version of code Outgoing JWT is signed with our configured private key.
-            String signedJwt = signJwtWithConfiguredKeyId(payload);
-            LogUtils.log("RFAC request JWT signed with Jans key ID from OutJwTSignKeyId");
+            // String algType = requireConfig("algtype");
+            String signedJwt = signJwtWithConfiguredAlgType(payload);
+            // LogUtils.log("RFAC request JWT signed with Jans key ID from OutJwTSignKeyId");
+            LogUtils.log("RFAC request JWT signed with Jans AlgTyp from algType");
             return signedJwt;
-
-            /*
-            old version of code start
-             
-
-            String algType = requireConfig("algtype");
-            // Get internal JWKS configuration
-            WebKeysConfiguration webKeysConfig = CdiUtil.bean(WebKeysConfiguration.class);
-            AbstractCryptoProvider cryptoProvider = CdiUtil.bean(AbstractCryptoProvider.class);
-
-            // Pick a valid signing key
-            SignatureAlgorithm algorithm = SignatureAlgorithm.RS256;
-            String keyId = null;
-            String use = Use.SIGNATURE;
-            String family = algorithm.getFamily().getValue();
-
-            for (JSONWebKey key : webKeysConfig.getKeys()) {
-                String keyUse = key.getUse();
-                String keyType = key.getKty();
-                if (use.equals(keyUse) && family.equals(keyType)) {
-                    LogUtils.log("Signing Key Id is: %", key.getKid());
-                    keyId = key.getKid();
-                    break;
-                }
-            }
-
-            if (keyId == null) {
-                throw new RuntimeException("No suitable signing key found in internal JWKS");
-            }
-
-            JSONObject header = new JSONObject();
-            header.put("alg", algorithm.getName());
-            header.put("typ", "JWT");
-            header.put("kid", keyId);
-
-            String encodedHeader = Base64.getUrlEncoder().withoutPadding()
-                    .encodeToString(header.toString().getBytes(StandardCharsets.UTF_8));
-            String encodedPayload = Base64.getUrlEncoder().withoutPadding()
-                    .encodeToString(payload.toString().getBytes(StandardCharsets.UTF_8));
-
-            String signingInput = encodedHeader + "." + encodedPayload;
-
-            String signature = cryptoProvider.sign(signingInput, keyId, null, algorithm);
-
-            String signedJws = signingInput + "." + signature;
-
-            LogUtils.log("RFAC JWS created successfully with internal key: %", keyId);
-            return signedJws; // old version end*/
 
         } catch (Exception e) {
             LogUtils.log("Error while preparing/signing RFAC payload: %", e);
@@ -603,25 +504,103 @@ public class OpenbankingConsentServiceImpl extends OpenbankingConsentService {
      * OutJwTSignKeyId. The key itself must already be available to the Jans
      * AbstractCryptoProvider; this configuration value is a key ID (kid), not PEM.
      */
-    private String signJwtWithConfiguredKeyId(JSONObject claims) throws Exception {
-        String keyId = requireConfig("OutJwTSignKeyId");
-        JwtSigningOptions options = JwtSigningOptions.of(keyId, SignatureAlgorithm.RS256);
+
+    private String signJwtWithConfiguredAlgType(JSONObject claims) throws Exception {
+
+        // Get configured signing algorithm
+        String algType = requireConfig("algType");
+        SignatureAlgorithm algorithm;
+
+        try {
+            algorithm = SignatureAlgorithm.valueOf(algType.trim());
+        } catch (IllegalArgumentException | NullPointerException e) {
+            throw new IllegalArgumentException("Unsupported signing algorithm: " + algType, e);
+        }
+
+        // Get internal JWKS configuration
+        WebKeysConfiguration webKeysConfig = CdiUtil.bean(WebKeysConfiguration.class);
+
+        // Pick a suitable signing key based on the configured algorithm
+        String keyId = null;
+        String use = Use.SIGNATURE;
+        String family = algorithm.getFamily().getValue();
+
+        for (JSONWebKey key : webKeysConfig.getKeys()) {
+            String keyUse = key.getUse();
+            String keyType = key.getKty();
+
+            if (use.equals(keyUse) && family.equals(keyType)) {
+                LogUtils.log("Signing Key Id is: %", key.getKid());
+                keyId = key.getKid();
+                break;
+            }
+        }
+
+        if (keyId == null) {
+            throw new RuntimeException(
+                "No suitable signing key found for algorithm: " + algType
+            );
+        }
+
+        // Sign JWT using configured algorithm
+        JwtSigningOptions options = JwtSigningOptions.of(keyId, algorithm);
+
         return CryptoHelper.signJwt(claims, options);
     }
+
+
+    // private String signJwtWithConfiguredAlgType(JSONObject claims) throws Exception {
+
+    //     // String algType = requireConfig("algtype");
+    //     // Get internal JWKS configuration
+    //     WebKeysConfiguration webKeysConfig = CdiUtil.bean(WebKeysConfiguration.class);
+    //     AbstractCryptoProvider cryptoProvider = CdiUtil.bean(AbstractCryptoProvider.class);
+
+    //     // Pick a valid signing key
+    //     SignatureAlgorithm algorithm = SignatureAlgorithm.RS256;
+    //     String keyId = null;
+    //     String use = Use.SIGNATURE;
+    //     String family = algorithm.getFamily().getValue();
+
+    //     for (JSONWebKey key : webKeysConfig.getKeys()) {
+    //         String keyUse = key.getUse();
+    //         String keyType = key.getKty();
+    //         if (use.equals(keyUse) && family.equals(keyType)) {
+    //             LogUtils.log("Signing Key Id is: %", key.getKid());
+    //             keyId = key.getKid();
+    //             break;
+    //         }
+    //     }
+
+    //     if (keyId == null) {
+    //         throw new RuntimeException("No suitable signing key found in internal JWKS");
+    //     }
+
+    //     String algType = requireConfig("algType");
+    //     SignatureAlgorithm algorithm;
+    //     try {
+    //         algorithm = SignatureAlgorithm.valueOf(algType);
+    //     } catch (IllegalArgumentException e) {
+    //         throw new IllegalArgumentException("Unsupported signing algorithm: " + algType);
+    //     }
+
+    //     JwtSigningOptions options = JwtSigningOptions.of(keyId, algorithm);
+    //     return CryptoHelper.signJwt(claims, options);
+    // }
 
     /**
      * Standalone sample for testing the configured outbound Jans signing key ID.
      * This is not a separate protocol endpoint; it returns a signed test JWT.
      */
-    public String sampleSignJwtWithConfiguredKeyId() throws Exception {
-        JSONObject sampleClaims = new JSONObject();
-        long now = Instant.now().getEpochSecond();
-        sampleClaims.put("iss", this.SERVER_BASE_URL);
-        sampleClaims.put("iat", now);
-        sampleClaims.put("exp", now + 300);
-        sampleClaims.put("sample", true);
-        return signJwtWithConfiguredKeyId(sampleClaims);
-    }
+    // public String sampleSignJwtWithConfiguredKeyId() throws Exception {
+    //     JSONObject sampleClaims = new JSONObject();
+    //     long now = Instant.now().getEpochSecond();
+    //     sampleClaims.put("iss", this.SERVER_BASE_URL);
+    //     sampleClaims.put("iat", now);
+    //     sampleClaims.put("exp", now + 300);
+    //     sampleClaims.put("sample", true);
+    //     return signJwtWithConfiguredKeyId(sampleClaims);
+    // }
 
     @Override
     public String buildRfacUrl(String signedJws) {
