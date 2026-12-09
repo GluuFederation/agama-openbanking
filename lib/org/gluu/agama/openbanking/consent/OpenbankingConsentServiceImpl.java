@@ -440,10 +440,12 @@ public class OpenbankingConsentServiceImpl extends OpenbankingConsentService {
 
             // InJwTSignJwks must be a JWKS JSON object containing the BankApp
             // public key and a kid matching the callback JWT header.
-            JSONObject configuredJwks = new JSONObject(requireConfig("InJwTSignJwks"));
-            Supplier<JSONObject> jwksSupplier = () -> configuredJwks;
+            String jwksFilePath = requireConfig("InJwTSignJwks");
+           
+            Supplier<JSONObject> jwksSupplier = new CryptoHelper.FileBasedJwks(jwksFilePath);
             JwtVerificationResult verification = CryptoHelper.verifyJwt(
                     token, jwksSupplier, new CryptoHelper.BlankSecretSupplier());
+                    
             if (verification != CryptoHelper.JwtVerificationResult.JWT_VERIFICATION_SUCCESS) {
                 LogUtils.log("Callback JWT signature verification failed");
                 return false;
