@@ -529,8 +529,9 @@ public class OpenbankingConsentServiceImpl extends OpenbankingConsentService {
         for (JSONWebKey key : webKeysConfig.getKeys()) {
             String keyUse = key.getUse();
             String keyType = key.getKty();
+            String keyAlg = key.getAlg();
 
-            if (use.equals(keyUse) && family.equals(keyType)) {
+            if (use.equals(keyUse) && family.equals(keyType) && algType.equals(keyAlg)) {
                 LogUtils.log("Signing Key Id is: %", key.getKid());
                 keyId = key.getKid();
                 break;
