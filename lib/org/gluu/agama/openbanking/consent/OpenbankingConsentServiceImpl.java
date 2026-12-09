@@ -544,7 +544,7 @@ public class OpenbankingConsentServiceImpl extends OpenbankingConsentService {
         }
 
         // Sign JWT using configured algorithm
-        JwtSigningOptions options = JwtSigningOptions.of(keyId, algorithm);
+        JwtSigningOptions options = JwtSigningOptions.of(keyId, algorithm, SigningKeyResolutionMethod.RESOLVE_BY_SIGNATURE_ALGORITHM);
 
         return CryptoHelper.signJwt(claims, options);
     }
@@ -747,4 +747,3 @@ public class OpenbankingConsentServiceImpl extends OpenbankingConsentService {
     }    
 
 }
-
