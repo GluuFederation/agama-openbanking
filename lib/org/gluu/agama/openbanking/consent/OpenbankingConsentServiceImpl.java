@@ -446,7 +446,7 @@ public class OpenbankingConsentServiceImpl extends OpenbankingConsentService {
             JwtVerificationResult verification = CryptoHelper.verifyJwt(
                     token, jwksSupplier, new CryptoHelper.BlankSecretSupplier());
                     
-            if (verification != CryptoHelper.JwtVerificationResult.JWT_VERIFICATION_SUCCESS) {
+            if (verification != JwtVerificationResult.JWT_VERIFICATION_SUCCESS) {
                 LogUtils.log("Callback JWT signature verification failed");
                 return false;
             }
