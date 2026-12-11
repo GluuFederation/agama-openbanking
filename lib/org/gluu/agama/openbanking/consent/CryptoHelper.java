@@ -38,10 +38,10 @@ import org.slf4j.LoggerFactory;
 
 public class CryptoHelper {
     
-    public enum JwtVerificationResult {
-        JWT_VERIFICATION_SUCCESS,
-        JWT_VERIFICATION_FAILURE,
-    }
+    // public enum JwtVerificationResult {
+    //     JWT_VERIFICATION_SUCCESS,
+    //     JWT_VERIFICATION_FAILURE,
+    // }
 
     private static final int MAX_OBIE_CHAIN_DEPTH = 5;
 
@@ -156,7 +156,7 @@ public class CryptoHelper {
                 secretSupplier.get(),jwt.getHeader().getSignatureAlgorithm()
         );
 
-        return verified == true ? JwtVerificationResult.JWT_VERIFICATION_SUCCESS : JwtVerificationResult.JWT_VERIFICATION_FAILURE;
+        return verified == true ? JwtVerificationResult.JWT_VERIFICATION_SUCCESS : JwtVerificationResult.JWT_VERIFICATION_FAILED;
     }
 
     public static String signJwt(JSONObject payload, JwtSigningOptions signOpts) throws InvalidJwtException, CryptoProviderException {
