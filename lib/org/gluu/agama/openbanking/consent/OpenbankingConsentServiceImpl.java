@@ -193,8 +193,8 @@ public class OpenbankingConsentServiceImpl extends OpenbankingConsentService {
             return expectedStatus.equals(actualStatus);
         } catch (Exception e) {
             LogUtils.log("Exception while checking initial consent status: %", e);
-            // return false;
-            return true; // Testing purpose
+            return false;
+            // return true; // Testing purpose
         }
     }
 
