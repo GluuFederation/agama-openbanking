@@ -942,8 +942,8 @@
 				}
 			},
 			"measured": {
-				"width": 170,
-				"height": 124
+				"width": 168,
+				"height": 120
 			},
 			"selected": false,
 			"dragging": false
@@ -1052,6 +1052,40 @@
 					"displayName": "",
 					"hasComment": true,
 					"comment": ""
+				}
+			},
+			"measured": {
+				"width": 170,
+				"height": 124
+			},
+			"selected": false
+		},
+		{
+			"id": "finishNode-ba1d68ee-9956-4792-9566-c7af59a64a84",
+			"type": "finishNode",
+			"position": {
+				"x": 3280,
+				"y": 996
+			},
+			"data": {
+				"id": "finishNode-ba1d68ee-9956-4792-9566-c7af59a64a84",
+				"type": "finishNode",
+				"position": {
+					"x": 3280,
+					"y": 996
+				},
+				"previousNodeId": "logNode-e0525fb8-e478-4214-9f54-fa21a64785b4",
+				"agamaData": {
+					"nodeColor": "",
+					"titleColor": "",
+					"descColor": "",
+					"displayName": "",
+					"hasComment": true,
+					"comment": "",
+					"flowfilename": "",
+					"returnVariable": "Consent is Rejected by user.",
+					"finishMode": "withFailure",
+					"nodeIcon": "material-symbols:line-end-square-rounded"
 				}
 			},
 			"measured": {
@@ -1591,11 +1625,30 @@
 			},
 			"labelShowBg": true,
 			"sourceHandle": "source_whenNode-0eabc36e-362f-4dd5-a078-c168ed49fa61_success"
+		},
+		{
+			"id": "logNode-e0525fb8-e478-4214-9f54-fa21a64785b4-finishNode-ba1d68ee-9956-4792-9566-c7af59a64a84",
+			"type": "default",
+			"source": "logNode-e0525fb8-e478-4214-9f54-fa21a64785b4",
+			"target": "finishNode-ba1d68ee-9956-4792-9566-c7af59a64a84",
+			"labelBgPadding": [
+				8,
+				4
+			],
+			"labelBgBorderRadius": 4,
+			"label": "",
+			"labelBgStyle": {
+				"fill": "#009688",
+				"color": "#ffffff",
+				"fillOpacity": 0.7
+			},
+			"labelShowBg": true,
+			"sourceHandle": "source_logNode-e0525fb8-e478-4214-9f54-fa21a64785b4"
 		}
 	],
 	"viewport": {
-		"x": -2467,
-		"y": -598,
+		"x": -2579,
+		"y": -582,
 		"zoom": 1
 	}
 }
