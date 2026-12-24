@@ -46,7 +46,7 @@
 				"width": 170,
 				"height": 124
 			},
-			"selected": true,
+			"selected": false,
 			"dragging": false
 		},
 		{
@@ -272,7 +272,8 @@
 				"width": 110,
 				"height": 60
 			},
-			"selected": false
+			"selected": false,
+			"dragging": false
 		},
 		{
 			"id": "logNode-c6513ba7-1ae2-4078-af19-02fa463f7829",
@@ -573,7 +574,7 @@
 			"id": "logNode-54ca7f41-0dfa-457d-ae0f-445c954dfbc3",
 			"type": "logNode",
 			"position": {
-				"x": 2780,
+				"x": 3280,
 				"y": 796
 			},
 			"data": {
@@ -583,8 +584,7 @@
 					"x": 3530,
 					"y": 796
 				},
-				"previousNodeId": "whenNode-397a81ac-f99b-4f0d-8557-7ed3fcd07c0b",
-				"branching": "success",
+				"previousNodeId": "logNode-513e08ba-d050-4f19-9b74-d5392f87b390",
 				"agamaData": {
 					"logMessage": "\"Final verification successfully done\"",
 					"logLevel": "info",
@@ -717,7 +717,7 @@
 			"id": "finishNode-3006eb1d-30f0-4948-865a-3360fbde4e5e",
 			"type": "finishNode",
 			"position": {
-				"x": 3280,
+				"x": 3780,
 				"y": 796
 			},
 			"data": {
@@ -752,7 +752,7 @@
 			"id": "assignmentNode-05d2cf7a-974e-4639-8c08-6f462f8f4c9c",
 			"type": "assignmentNode",
 			"position": {
-				"x": 3030,
+				"x": 3530,
 				"y": 796
 			},
 			"data": {
@@ -914,6 +914,84 @@
 			"selected": false
 		},
 		{
+			"id": "logNode-513e08ba-d050-4f19-9b74-d5392f87b390",
+			"type": "logNode",
+			"position": {
+				"x": 2970,
+				"y": 592
+			},
+			"data": {
+				"id": "logNode-513e08ba-d050-4f19-9b74-d5392f87b390",
+				"type": "logNode",
+				"position": {
+					"x": 2780,
+					"y": 796
+				},
+				"previousNodeId": "whenNode-0eabc36e-362f-4dd5-a078-c168ed49fa61",
+				"branching": "continue",
+				"agamaData": {
+					"logMessage": "",
+					"logLevel": "",
+					"nodeIcon": "octicon:log-16",
+					"nodeColor": "",
+					"titleColor": "",
+					"descColor": "",
+					"displayName": "",
+					"hasComment": true,
+					"comment": ""
+				}
+			},
+			"measured": {
+				"width": 170,
+				"height": 124
+			},
+			"selected": false,
+			"dragging": false
+		},
+		{
+			"id": "whenNode-0eabc36e-362f-4dd5-a078-c168ed49fa61",
+			"type": "whenNode",
+			"position": {
+				"x": 2780,
+				"y": 796
+			},
+			"data": {
+				"id": "whenNode-0eabc36e-362f-4dd5-a078-c168ed49fa61",
+				"type": "whenNode",
+				"position": {
+					"x": 2780,
+					"y": 796
+				},
+				"previousNodeId": "whenNode-397a81ac-f99b-4f0d-8557-7ed3fcd07c0b",
+				"branching": "success",
+				"agamaData": {
+					"variableField": "",
+					"valueField": "",
+					"conditionInputField": "",
+					"conditions": [
+						{
+							"variable": "verifyFinalStatus.rejected",
+							"operator": "is",
+							"dataValue": "true",
+							"combinator": "none"
+						}
+					],
+					"nodeIcon": "ph:swap",
+					"nodeColor": "",
+					"titleColor": "",
+					"descColor": "",
+					"displayName": "",
+					"hasComment": true,
+					"comment": "If your Reject the consent"
+				}
+			},
+			"measured": {
+				"width": 110,
+				"height": 60
+			},
+			"selected": false
+		},
+		{
 			"id": "rrfNode-4face5ba-a2d7-41cd-9e8e-9ed31184b3a4",
 			"type": "rrfNode",
 			"position": {
@@ -947,6 +1025,40 @@
 				"height": 124
 			},
 			"selected": false
+		},
+		{
+			"id": "logNode-e0525fb8-e478-4214-9f54-fa21a64785b4",
+			"type": "logNode",
+			"position": {
+				"x": 3030,
+				"y": 996
+			},
+			"data": {
+				"id": "logNode-e0525fb8-e478-4214-9f54-fa21a64785b4",
+				"type": "logNode",
+				"position": {
+					"x": 3030,
+					"y": 996
+				},
+				"previousNodeId": "whenNode-0eabc36e-362f-4dd5-a078-c168ed49fa61",
+				"branching": "success",
+				"agamaData": {
+					"logMessage": "\"User Rejected/Revoked/Consumed the consent\"",
+					"logLevel": "info",
+					"nodeIcon": "octicon:log-16",
+					"nodeColor": "",
+					"titleColor": "",
+					"descColor": "",
+					"displayName": "",
+					"hasComment": true,
+					"comment": ""
+				}
+			},
+			"measured": {
+				"width": 170,
+				"height": 124
+			},
+			"selected": true
 		}
 	],
 	"edges": [
@@ -1158,25 +1270,6 @@
 			},
 			"labelShowBg": true,
 			"sourceHandle": "source_callNode-eb61914f-cce6-48f4-b3e2-a3ee0711c60f"
-		},
-		{
-			"id": "whenNode-397a81ac-f99b-4f0d-8557-7ed3fcd07c0b-logNode-54ca7f41-0dfa-457d-ae0f-445c954dfbc3",
-			"type": "default",
-			"source": "whenNode-397a81ac-f99b-4f0d-8557-7ed3fcd07c0b",
-			"target": "logNode-54ca7f41-0dfa-457d-ae0f-445c954dfbc3",
-			"labelBgPadding": [
-				8,
-				4
-			],
-			"labelBgBorderRadius": 4,
-			"label": "Condition met",
-			"labelBgStyle": {
-				"fill": "#009688",
-				"color": "#ffffff",
-				"fillOpacity": 0.7
-			},
-			"labelShowBg": true,
-			"sourceHandle": "source_whenNode-397a81ac-f99b-4f0d-8557-7ed3fcd07c0b_success"
 		},
 		{
 			"id": "whenNode-397a81ac-f99b-4f0d-8557-7ed3fcd07c0b-logNode-f5593202-9ed0-4b43-8b23-99c16eab8a1a",
@@ -1422,11 +1515,87 @@
 			},
 			"labelShowBg": true,
 			"sourceHandle": "source_assignmentNode-55c8c771-b986-4dd6-b676-5d74d5f3fec6"
+		},
+		{
+			"id": "logNode-513e08ba-d050-4f19-9b74-d5392f87b390-logNode-54ca7f41-0dfa-457d-ae0f-445c954dfbc3",
+			"type": "default",
+			"source": "logNode-513e08ba-d050-4f19-9b74-d5392f87b390",
+			"target": "logNode-54ca7f41-0dfa-457d-ae0f-445c954dfbc3",
+			"label": "",
+			"labelBgPadding": [
+				8,
+				4
+			],
+			"labelBgBorderRadius": 4,
+			"labelBgStyle": {
+				"fill": "#009688",
+				"color": "#ffffff",
+				"fillOpacity": 0.7
+			},
+			"sourceHandle": "source_logNode-513e08ba-d050-4f19-9b74-d5392f87b390",
+			"targetHandle": "target_logNode-54ca7f41-0dfa-457d-ae0f-445c954dfbc3"
+		},
+		{
+			"id": "whenNode-397a81ac-f99b-4f0d-8557-7ed3fcd07c0b-whenNode-0eabc36e-362f-4dd5-a078-c168ed49fa61",
+			"type": "default",
+			"source": "whenNode-397a81ac-f99b-4f0d-8557-7ed3fcd07c0b",
+			"target": "whenNode-0eabc36e-362f-4dd5-a078-c168ed49fa61",
+			"labelBgPadding": [
+				8,
+				4
+			],
+			"labelBgBorderRadius": 4,
+			"label": "Condition met",
+			"labelBgStyle": {
+				"fill": "#009688",
+				"color": "#ffffff",
+				"fillOpacity": 0.7
+			},
+			"labelShowBg": true,
+			"sourceHandle": "source_whenNode-397a81ac-f99b-4f0d-8557-7ed3fcd07c0b_success"
+		},
+		{
+			"id": "whenNode-0eabc36e-362f-4dd5-a078-c168ed49fa61-logNode-513e08ba-d050-4f19-9b74-d5392f87b390",
+			"type": "default",
+			"source": "whenNode-0eabc36e-362f-4dd5-a078-c168ed49fa61",
+			"target": "logNode-513e08ba-d050-4f19-9b74-d5392f87b390",
+			"label": "continue",
+			"labelBgPadding": [
+				8,
+				4
+			],
+			"labelBgBorderRadius": 4,
+			"labelBgStyle": {
+				"fill": "#009688",
+				"color": "#ffffff",
+				"fillOpacity": 0.7
+			},
+			"sourceHandle": "source_whenNode-0eabc36e-362f-4dd5-a078-c168ed49fa61_continue",
+			"targetHandle": "target_logNode-513e08ba-d050-4f19-9b74-d5392f87b390"
+		},
+		{
+			"id": "whenNode-0eabc36e-362f-4dd5-a078-c168ed49fa61-logNode-e0525fb8-e478-4214-9f54-fa21a64785b4",
+			"type": "default",
+			"source": "whenNode-0eabc36e-362f-4dd5-a078-c168ed49fa61",
+			"target": "logNode-e0525fb8-e478-4214-9f54-fa21a64785b4",
+			"labelBgPadding": [
+				8,
+				4
+			],
+			"labelBgBorderRadius": 4,
+			"label": "Condition met",
+			"labelBgStyle": {
+				"fill": "#009688",
+				"color": "#ffffff",
+				"fillOpacity": 0.7
+			},
+			"labelShowBg": true,
+			"sourceHandle": "source_whenNode-0eabc36e-362f-4dd5-a078-c168ed49fa61_success"
 		}
 	],
 	"viewport": {
-		"x": 0,
-		"y": 0,
+		"x": -2467,
+		"y": -598,
 		"zoom": 1
 	}
 }
