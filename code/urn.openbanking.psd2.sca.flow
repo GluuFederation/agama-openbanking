@@ -34,8 +34,8 @@ Repeat 1 times max
                // If your Reject the consent
                When verifyFinalStatus.rejected is true
                     Log "@info User Rejected/Revoked/Consumed the consent"
-                    it_tgnii = {success:false, error: "Consent is Rejected by user."}
-                    Finish it_tgnii
+                    it_xucvv = {success:false, error: "Consent is Rejected/Revoked/Consumed by user."}
+                    Finish it_xucvv
                Otherwise
                     // Final verification done
                     Log "@info Final verification successfully done"
@@ -46,8 +46,8 @@ Repeat 1 times max
                     userId = verifyFinalStatus.userId
                     correlation_id = verifyFinalStatus.correlation_id
                     // Return ConsentId, AuthType, Success
-                    it_jqsfj = {success:true, data: {userId: userId, openbanking_intent_id: consentId, status: status, acr: acr, correlation_id: correlation_id}}
-                    Finish it_jqsfj
+                    it_fmbim = {success:true, data: {userId: userId, openbanking_intent_id: consentId, status: status, acr: acr, correlation_id: correlation_id}}
+                    Finish it_fmbim
           Otherwise
                // Verification failed
                Log "@info Varification faild reason: %" verifyFinalStatus.message
