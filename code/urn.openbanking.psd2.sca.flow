@@ -34,20 +34,20 @@ Repeat 1 times max
                // If your Reject the consent
                When verifyFinalStatus.rejected is true
                     Log "@info User Rejected/Revoked/Consumed the consent"
-                    it_pgzzg = {success:false, error: "Consent is Rejected by user."}
-                    Finish it_pgzzg
-               Log "@ " __________
-               // Final verification done
-               Log "@info Final verification successfully done"
-               // Declar return parameters 
-               consentId = verifyFinalStatus.openbanking_intent_id
-               acr = verifyFinalStatus.acr_values
-               status = verifyFinalStatus.status
-               userId = verifyFinalStatus.userId
-               correlation_id = verifyFinalStatus.correlation_id
-               // Return ConsentId, AuthType, Success
-               it_qiiya = {success:true, data: {userId: userId, openbanking_intent_id: consentId, status: status, acr: acr, correlation_id: correlation_id}}
-               Finish it_qiiya
+                    it_tgnii = {success:false, error: "Consent is Rejected by user."}
+                    Finish it_tgnii
+               Otherwise
+                    // Final verification done
+                    Log "@info Final verification successfully done"
+                    // Declar return parameters 
+                    consentId = verifyFinalStatus.openbanking_intent_id
+                    acr = verifyFinalStatus.acr_values
+                    status = verifyFinalStatus.status
+                    userId = verifyFinalStatus.userId
+                    correlation_id = verifyFinalStatus.correlation_id
+                    // Return ConsentId, AuthType, Success
+                    it_jqsfj = {success:true, data: {userId: userId, openbanking_intent_id: consentId, status: status, acr: acr, correlation_id: correlation_id}}
+                    Finish it_jqsfj
           Otherwise
                // Verification failed
                Log "@info Varification faild reason: %" verifyFinalStatus.message
