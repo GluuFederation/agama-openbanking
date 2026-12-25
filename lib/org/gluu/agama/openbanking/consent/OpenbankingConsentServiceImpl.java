@@ -923,7 +923,7 @@ public class OpenbankingConsentServiceImpl extends OpenbankingConsentService {
                     return validationResult;
                 }
                 Map<String, String> extracted =
-                        extractAttributesFromAppJws(inboundJws);
+                        extractAttributesFromAppJws(echoedJwt);
 
                 String intentId = extracted.get("openbanking_intent_id");
                 String userId = extracted.get("sub");
