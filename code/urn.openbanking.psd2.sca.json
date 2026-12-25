@@ -1049,7 +1049,7 @@
 					"hasComment": true,
 					"comment": "",
 					"flowfilename": "",
-					"returnVariable": "Consent is Rejected/Revoked/Consumed by user.",
+					"returnVariable": "Consent is Rejected by user.",
 					"finishMode": "withFailure",
 					"nodeIcon": "material-symbols:line-end-square-rounded"
 				}
@@ -1593,8 +1593,8 @@
 		}
 	],
 	"viewport": {
-		"x": -2529,
-		"y": -528,
+		"x": -2536,
+		"y": -638,
 		"zoom": 1
 	}
 }
