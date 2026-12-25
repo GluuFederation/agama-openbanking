@@ -570,7 +570,7 @@ public class OpenbankingConsentServiceImpl extends OpenbankingConsentService {
 
     private JSONObject fetchJwksFromApi(String jwksUrl) {
         try {
-            HttpClient httpClient = httpClient = HttpClient.newBuilder()
+            HttpClient httpClient = HttpClient.newBuilder()
                     .followRedirects(HttpClient.Redirect.NORMAL)
                     .build();;
             HttpRequest request = HttpRequest.newBuilder()
